@@ -10,8 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Pizarra">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Pizarra táctica</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><title>Pizarra táctica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -130,6 +129,10 @@ body.playing #verBtn{display:none}
 .ses{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);cursor:pointer}
 .ses input{width:22px;height:22px;accent-color:var(--acc)}.ses b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ses small{color:var(--mute)}
 .ses i{font:700 18px/1 "Saira Condensed",sans-serif;color:var(--acc);font-style:normal;min-width:20px;text-align:right}
+.plday{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;display:grid;gap:8px}
+.plday>.row input[data-f=name]{flex:0 1 110px}.plex{display:grid;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.plex .row select{flex:1 1 auto;min-width:0}.plex .row button,.plday>.row button{flex:0 0 auto;min-width:44px;padding:0 10px}
+.plex textarea{font-size:15px}
 .mcard{border:2px solid var(--acc);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
 .mcard .big{font:800 24px/1.1 "Saira Condensed",sans-serif}.mcard .row{margin-top:6px}
 .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -287,6 +290,13 @@ body.playing #verBtn{display:none}
           <p class="hint" style="margin:8px 0 2px">Marca las jugadas guardadas que forman la sesión, en el orden en que se harán.</p>
           <div id="sesList"></div>
           <div class="row" style="margin-top:8px"><button id="sesPdf" class="prim">PDF de la sesión</button></div></div>
+        <div><p class="lbl">Presentación de la semana (PowerPoint)</p>
+          <input type="text" id="plTitle" maxlength="60" placeholder="Sesiones de entrenamiento" aria-label="Título de la presentación">
+          <p class="hint" style="margin:8px 0 2px">Una diapositiva por día con su carga física y sus ejercicios en miniatura, paso a paso. Elige los ejercicios de Mis jugadas.</p>
+          <div id="plDays"></div>
+          <div class="row" style="margin-top:8px"><button id="plAddDay">+ Añadir día</button></div>
+          <div class="row" style="margin-top:8px"><button id="plPptx" class="prim">PowerPoint de la semana</button><button id="plVid">Vídeos de la semana</button></div>
+          <p class="hint" style="margin-top:6px">Debajo de cada ejercicio aparece el nombre de su vídeo. «Vídeos de la semana» los descarga con ese mismo nombre.</p></div>
         <div><p class="lbl">Biblioteca de ejercicios</p><select id="libCat" aria-label="Categoría de la biblioteca"><option value="">Todas las categorías</option></select><div id="lib"></div>
           <p class="hint" style="margin-top:6px">Ábrelos, adáptalos a tu equipo y guárdalos en Mis jugadas. Deshacer vuelve a tu pizarra.</p></div>
       </section>
@@ -325,7 +335,7 @@ body.playing #verBtn{display:none}
   </nav>
 </div>
 
-<div class="modal" id="modal" hidden><div role="dialog" aria-modal="true"><p id="mMsg" style="margin:0;font-weight:600"></p><div class="row" style="justify-content:flex-end"><button id="mNo">Cancelar</button><button id="mOk" class="prim">Aceptar</button></div></div></div>
+<div class="modal" id="modal" hidden><div role="dialog" aria-modal="true"><p id="mMsg" style="margin:0;font-weight:600"></p><input type="text" id="mIn" maxlength="60" hidden aria-label="Nombre del archivo" style="width:100%;box-sizing:border-box"><div class="row" style="justify-content:flex-end"><button id="mNo">Cancelar</button><button id="mOk" class="prim">Aceptar</button></div></div></div>
 <div class="modal wide" id="prev" hidden><div role="dialog" aria-modal="true"><img id="prevImg" alt="Imagen de la pizarra"><p class="hint">Mantén pulsada la imagen (o clic derecho) y elige Guardar imagen.</p><div class="row" style="justify-content:flex-end"><button id="prevClose">Cerrar</button></div></div></div>
 <div class="modal" id="shareDlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <p id="shTitle" style="margin:0;font-weight:700;font-size:18px">Enlace de la jugada</p>
@@ -406,7 +416,7 @@ const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SHEETK=[['title',60],['cat',30],['obj',200],['dur',40],['pl',40],['sp',60],['mat',120],['desc',1500],['var',800]];
-const APP_VERSION='1.3.0',VKEY='pizarra-tactica-version';
+const APP_VERSION='1.4.0',VKEY='pizarra-tactica-version';
 const SIZE={f11:11,f7:7,sala:5,pos:5,blank:11,board:11};
 const BOUNDS={pos:[225,825,40,640]};
 const FORMS={11:['4-4-2','4-3-3','4-2-3-1','3-5-2','5-3-2','4-1-4-1','3-4-3'],7:['3-2-1','2-3-1','3-1-2','2-1-2-1'],5:['1-2-1','2-2','3-1','2-1-1']};
@@ -1207,12 +1217,11 @@ function preview(blob){const u=URL.createObjectURL(blob);$('#prevImg').src=u;$('
 $('#prevClose').onclick=()=>{$('#prev').hidden=true;URL.revokeObjectURL($('#prevImg').src)};
 $('#xPng').onclick=async()=>{if(playing||busy)return;const s=clearSel();try{const b=await pngBlob(S.cf>=0?S.fnotes[S.cf]:'');restoreSel(s);if(!await saveFile(fname()+'.png',b))preview(b)}catch(e){restoreSel(s);toast('No se pudo generar la imagen.')}};
 $('#xCopy').onclick=async()=>{if(playing||busy)return;const s=clearSel();let b;try{b=await pngBlob();restoreSel(s);await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Imagen copiada. Pégala donde quieras.')}catch(e){restoreSel(s);if(b)preview(b);else toast('No se pudo generar la imagen.')}};
-$('#xVid').onclick=async()=>{
-  if(playing||busy)return;
-  if(S.frames.length<2)return toast('Necesitas al menos dos fotogramas.');
-  const mime=window.MediaRecorder&&['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}});
-  if(!mime)return toast('Este navegador no puede grabar vídeo. Prueba con Chrome o Edge.');
-  busy=true;const s=clearSel(),btn=$('#xVid');btn.disabled=true;btn.textContent='Grabando…';document.body.classList.add('playing');
+function recMime(){return window.MediaRecorder&&['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})}
+const recExt=()=>{const m=recMime();return m&&m.startsWith('video/mp4')?'mp4':'webm'};
+async function recordVideo(prog){
+  const mime=recMime();if(!mime)return null;
+  busy=true;const s=clearSel();document.body.classList.add('playing');
   const vb={width:Z0[2],height:Z0[3]},w=1280,h=Math.round(w*vb.height/vb.width/2)*2,fps=24,dur=+$('#speed').value,bh=bandH(w,S.fnotes||[]);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h+bh;const ctx=cv.getContext('2d');
   const stream=cv.captureStream(0),trk=stream.getVideoTracks()[0],chunks=[];
@@ -1227,15 +1236,24 @@ $('#xVid').onclick=async()=>{
     for(let n=0;n<seq.length;n++){
       vf=seq[n][1]>=1?seq[n][0]+1:seq[n][0];const o=posAt(seq[n][0],seq[n][1]);for(const id in o)setPos(id,o[id][0],o[id][1]);posOver=o;renderDraws();posOver=null;
       const img=await loadImg(svgURL(w,h));ctx.drawImage(img,0,0,w,h);drawBand(ctx,w,h,bh,S.fnotes[vf]||'');if(trk.requestFrame)trk.requestFrame();
-      btn.textContent=`Grabando… ${Math.round(n/seq.length*100)} %`;
+      prog(Math.round(n/seq.length*100));
       const wait=t0+(n+1)*1000/fps-performance.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));
     }
     rec.stop();await done;
   }catch(e){ok=false;try{rec.stop()}catch(_){}}
-  busy=false;vf=null;document.body.classList.remove('playing');btn.textContent='Exportar vídeo de la jugada';restoreSel(s);renderFrames();
-  if(!ok||!chunks.length)return toast('No se pudo grabar el vídeo.');
-  const ext=mime.startsWith('video/mp4')?'mp4':'webm';
-  if(!await saveFile(fname()+'.'+ext,new Blob(chunks,{type:mime.split(';')[0]})))toast('No se pudo guardar el vídeo en este entorno.');
+  busy=false;vf=null;document.body.classList.remove('playing');restoreSel(s);renderFrames();
+  if(!ok||!chunks.length)return false;
+  return {blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.startsWith('video/mp4')?'mp4':'webm'};
+}
+$('#xVid').onclick=async()=>{
+  if(playing||busy)return;
+  if(S.frames.length<2)return toast('Necesitas al menos dos fotogramas.');
+  if(!recMime())return toast('Este navegador no puede grabar vídeo. Prueba con Chrome o Edge.');
+  const btn=$('#xVid');btn.disabled=true;btn.textContent='Grabando…';
+  const r=await recordVideo(p=>btn.textContent=`Grabando… ${p} %`);
+  btn.disabled=false;btn.textContent='Exportar vídeo de la jugada';
+  if(!r)return toast('No se pudo grabar el vídeo.');
+  if(!await saveFile(fname()+'.'+r.ext,r.blob))toast('No se pudo guardar el vídeo en este entorno.');
 };
 
 /* ---------- Jugadas guardadas ---------- */
@@ -1244,7 +1262,7 @@ const putP=o=>{try{localStorage.setItem(PKEY,JSON.stringify(o));return true}catc
 function renderProjects(){
   const p=getP(),names=Object.keys(p).sort((a,b)=>(p[b].at||0)-(p[a].at||0));
   $('#plist').innerHTML=names.length?names.map(n=>`<div class="prow"><div><b>${esc(n)}</b><small>${esc(new Date(p[n].at||0).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}))}</small></div><button data-open="${esc(n)}">Abrir</button><button data-delp="${esc(n)}" aria-label="Borrar ${esc(n)}">Borrar</button></div>`).join(''):'<p class="hint">Aún no has guardado ninguna jugada.</p>';
-  renderSes();
+  renderSes();renderPlan();
 }
 $('#pSave').onclick=async()=>{
   const n=$('#pName').value.trim()||('Jugada '+new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})),p=getP();
@@ -1257,12 +1275,13 @@ $('#plist').onclick=async e=>{
   if(o&&p[o.dataset.open]){const c=clean(p[o.dataset.open].S);if(!c)return toast('Esa jugada está dañada.');if(playing)togglePlay();snap();S=c;selI=selD=null;$('#pName').value=o.dataset.open;afterLoad();toast('Jugada abierta.')}
   if(d&&await ask(`¿Borrar «${d.dataset.delp}»? No se puede deshacer.`,'Borrar')){delete p[d.dataset.delp];putP(p);renderProjects()}
 };
-$('#xJson').onclick=async()=>{const b=new Blob([JSON.stringify({app:'pizarra-tactica',v:2,version:APP_VERSION,equipo:TM,actual:S,jugadas:getP(),plantillas:getR()},null,1)],{type:'application/json'});if(!await saveFile(fname()+'.json',b))toast('No se pudo exportar en este entorno.')};
+$('#xJson').onclick=async()=>{const d=new Date(),hoy=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let n=await ask('Nombre del archivo de copia de seguridad','Exportar','copia-pizarra-'+hoy);if(n===false)return;n=(String(n).trim().replace(/\.json$/i,'')||'copia-pizarra').replace(/[\\/:*?"<>|]+/g,'-').slice(0,60);const b=new Blob([JSON.stringify({app:'pizarra-tactica',v:2,version:APP_VERSION,equipo:TM,actual:S,jugadas:getP(),plantillas:getR(),plan:PL},null,1)],{type:'application/json'});if(await saveFile(n+'.json',b))toast('Copia exportada con '+Object.keys(getP()).length+' jugadas.');else toast('No se pudo exportar en este entorno.')};
 $('#iJson').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     const o=JSON.parse(await f.text()),cur=clean(o.actual||o);if(!cur)throw 0;
     if(o.jugadas&&typeof o.jugadas==='object'){const p=getP();for(const k in o.jugadas){const c=clean(o.jugadas[k]&&o.jugadas[k].S);if(c)p[String(k).slice(0,40)]={at:num(o.jugadas[k].at,Date.now()),S:c}}putP(p);renderProjects()}
+    if(o.plan&&typeof o.plan==='object'){const c=cleanPlan(o.plan);if(c){PL=c;savePlan();renderPlan()}}
     if(o.equipo&&typeof o.equipo==='object'){const t=cleanTM(o.equipo);if(t){TM=t;saveTM();renderTeam();renderClub()}}
     if(Array.isArray(o.plantillas)){const a=getR();o.plantillas.forEach(r=>{const c=cleanR(r);if(!c)return;const i=a.findIndex(x=>x.id===c.id);if(i>=0)a[i]=c;else a.push(c)});putR(a);renderRosters()}
     if(playing)togglePlay();snap();S=cur;selI=selD=null;clearGrp();afterLoad();toast('Archivo importado.');
@@ -1615,6 +1634,146 @@ $('#lib').onclick=e=>{const b=e.target.closest('[data-lib]');if(!b||busy||pres)r
   toast('Ejercicio cargado. Pulsa Presentar o Reproducir para verlo; Deshacer vuelve a tu pizarra.')};
 
 /* ---------- Partidos ---------- */
+
+/* ---------- Presentación de la semana (PowerPoint) ---------- */
+const PLKEY='pizarra-tactica-v2-plan',PL_MAXD=4,PL_MAXE=8;
+const plS=(v,n)=>String(v??'').slice(0,n);
+function cleanPlan(o){
+  if(!o||typeof o!=='object')return null;
+  const days=(Array.isArray(o.days)?o.days:[]).slice(0,PL_MAXD).map((d,i)=>({name:plS(d&&d.name,20)||('Día '+(i+1)),load:plS(d&&d.load,40),
+    ex:(d&&Array.isArray(d.ex)?d.ex:[]).slice(0,PL_MAXE).map(e=>({n:plS(e&&e.n,40),txt:plS(e&&e.txt,240)}))}));
+  return {title:plS(o.title,60),days:days.length?days:[{name:'Día 1',load:'',ex:[]}]};
+}
+var PL=null;try{PL=cleanPlan(JSON.parse(localStorage.getItem(PLKEY)))}catch(e){}
+if(!PL)PL=cleanPlan({});
+const savePlan=()=>{try{localStorage.setItem(PLKEY,JSON.stringify(PL))}catch(e){}};
+function plSum(sh){
+  let t=String((sh&&(sh.desc||sh.obj))||'').replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
+  if(t.length<=150)return t;
+  const cut=t.slice(0,150),dot=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('.'));
+  return dot>80?cut.slice(0,dot+1):cut.slice(0,cut.lastIndexOf(' '))+'…';
+}
+const plVid=n=>String(n).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'ejercicio';
+function renderPlan(){
+  if(!PL||!$('#plDays'))return;
+  const p=getP(),names=Object.keys(p).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  $('#plTitle').value=PL.title;
+  $('#plDays').innerHTML=PL.days.map((d,i)=>`<div class="plday" data-d="${i}">
+    <div class="row"><input type="text" data-f="name" maxlength="20" value="${esc(d.name)}" aria-label="Nombre del día"><input type="text" data-f="load" maxlength="40" value="${esc(d.load)}" placeholder="Carga física (p. ej. Fuerza)" aria-label="Carga física"><button data-a="delday" aria-label="Quitar ${esc(d.name)}">✕</button></div>
+    ${d.ex.map((e,j)=>{const st=p[e.n]&&p[e.n].S,ph=st?plSum(st.sheet):'';return `<div class="plex" data-e="${j}"><div class="row"><select data-f="ex" aria-label="Ejercicio ${j+1}"><option value="">Elige un ejercicio de Mis jugadas…</option>${e.n&&!p[e.n]?`<option value="${esc(e.n)}" selected>${esc(e.n)} (no encontrada)</option>`:''}${names.map(n=>`<option value="${esc(n)}"${n===e.n?' selected':''}>${esc(n)}</option>`).join('')}</select><button data-a="up" aria-label="Subir">↑</button><button data-a="down" aria-label="Bajar">↓</button><button data-a="delex" aria-label="Quitar ejercicio">✕</button></div>
+      <textarea data-f="txt" rows="2" maxlength="240" placeholder="${esc(ph?'Explicación breve. Si la dejas vacía: '+ph:'Explicación breve (si la dejas vacía, se toma de la ficha)')}">${esc(e.txt)}</textarea></div>`}).join('')}
+    <div class="row"><button data-a="addex"${d.ex.length>=PL_MAXE?' disabled':''}>+ Añadir ejercicio</button></div></div>`).join('');
+  $('#plAddDay').disabled=PL.days.length>=PL_MAXD;
+}
+$('#plTitle').oninput=e=>{PL.title=e.target.value.slice(0,60);savePlan()};
+$('#plDays').addEventListener('input',e=>{
+  const d=e.target.closest('[data-d]'),f=e.target.dataset.f;if(!d||!f)return;const D=PL.days[+d.dataset.d];
+  if(f==='name')D.name=e.target.value.slice(0,20);else if(f==='load')D.load=e.target.value.slice(0,40);
+  else{const x=e.target.closest('[data-e]');if(!x)return;const E=D.ex[+x.dataset.e];if(f==='txt')E.txt=e.target.value.slice(0,240);if(f==='ex'){E.n=e.target.value;savePlan();return renderPlan()}}
+  savePlan();
+});
+$('#plDays').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const d=+b.closest('[data-d]').dataset.d,D=PL.days[d],x=b.closest('[data-e]'),j=x?+x.dataset.e:-1,a=b.dataset.a;
+  if(a==='addex'&&D.ex.length<PL_MAXE)D.ex.push({n:'',txt:''});
+  if(a==='delex')D.ex.splice(j,1);
+  if(a==='up'&&j>0)[D.ex[j-1],D.ex[j]]=[D.ex[j],D.ex[j-1]];
+  if(a==='down'&&j<D.ex.length-1)[D.ex[j+1],D.ex[j]]=[D.ex[j],D.ex[j+1]];
+  if(a==='delday'){if((D.ex.length||D.load)&&!await ask(`¿Quitar «${D.name}» de la presentación?`,'Quitar'))return;PL.days.splice(d,1);if(!PL.days.length)PL.days.push({name:'Día 1',load:'',ex:[]})}
+  savePlan();renderPlan();
+});
+$('#plAddDay').onclick=()=>{if(PL.days.length>=PL_MAXD)return;PL.days.push({name:'Día '+(PL.days.length+1),load:'',ex:[]});savePlan();renderPlan();const l=$('#plDays').lastElementChild;l&&l.querySelector('[data-f=load]').focus()};
+function plItems(){
+  const p=getP(),out=[],miss=[];
+  PL.days.forEach(d=>{const ex=[];d.ex.forEach(e=>{if(!e.n)return;if(!p[e.n]){miss.push(e.n);return}const st=clean(p[e.n].S);if(st)ex.push({n:e.n,st,txt:e.txt.trim()||plSum(st.sheet)})});if(ex.length)out.push({name:d.name||'Día',load:d.load,ex})});
+  return {days:out,miss};
+}
+const PPTX_URL='https://cdn.jsdelivr.net/npm/pptxgenjs@4.0.1/dist/pptxgen.bundle.js';
+let pptxP=null;
+function loadPPTX(){
+  if(window.PptxGenJS)return Promise.resolve(window.PptxGenJS);
+  return pptxP||(pptxP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=PPTX_URL;sc.crossOrigin='anonymous';
+    sc.onload=()=>window.PptxGenJS?ok(window.PptxGenJS):ko(new Error('pptx'));sc.onerror=()=>{pptxP=null;sc.remove();ko(new Error('pptx'))};document.head.appendChild(sc)}));
+}
+$('#plPptx').onclick=async()=>{
+  if(playing||busy)return;
+  const {days,miss}=plItems();if(!days.length)return toast('Añade al menos un ejercicio de Mis jugadas a algún día.');
+  const btn=$('#plPptx'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Preparando…';busy=true;
+  try{
+    const Pptx=await loadPPTX(),ext=recExt(),tot=days.reduce((a,d)=>a+d.ex.length,0);let k=0;
+    for(const d of days)for(const e of d.ex){btn.textContent=`Preparando… ${++k}/${tot}`;const c=await captureState(e.st,true,e.st.view==='half'?'v':'h');
+      e.imgs=c.frames.length?c.frames.map(f=>f.img):[c.main&&c.main.img||c.main];const im=await loadImg(e.imgs[0]);e.ratio=im.width/im.height||1.486;e.video=plVid(e.n)+'.'+ext}
+    btn.textContent='Creando PowerPoint…';
+    const blob=await buildPlanPptx(Pptx,days,PL.title||'Sesiones de entrenamiento');
+    const fn=plVid(PL.title||'Sesiones de entrenamiento')+'.pptx';
+    if(!await saveFile(fn,blob))toast('No se pudo guardar el PowerPoint en este entorno.');
+    else toast(miss.length?`PowerPoint listo. Sin incluir (no están en Mis jugadas): ${miss.join(', ')}.`:'PowerPoint listo.');
+  }catch(err){toast(err&&err.message==='pptx'?'No se pudo cargar el generador de PowerPoint. Revisa la conexión.':'No se pudo crear el PowerPoint.')}
+  busy=false;btn.disabled=false;btn.textContent=lbl;
+};
+async function buildPlanPptx(Pptx,days,title){
+  const K={dk:'123326',bg:'EDF3EF',ac:'2D6A4F',ye:'FFD60A',re:'E5383B',mi:'95D5B2',mu:'5F6B66',tx:'1B1F1D',wh:'FFFFFF'};
+  const pres=new Pptx();pres.layout='LAYOUT_WIDE';pres.title=title;pres.theme={headFontFace:'Arial',bodyFontFace:'Calibri'};
+  const Wd=13.333,M=0.25,MC=0.5,dat=s=>String(s).replace(/^data:/,''),nEx=days.reduce((a,d)=>a+d.ex.length,0);
+  let s=pres.addSlide();s.background={color:K.dk};
+  s.addText(title,{x:MC,y:0.6,w:12.3,h:0.9,fontSize:40,bold:true,color:K.wh,fontFace:'Arial',margin:0,valign:'top'});
+  s.addText(`${days.length} ${days.length===1?'día':'días'} · ${nEx} ejercicios${days.some(d=>d.load)?' · carga física de cada sesión':''}`,{x:MC,y:1.5,w:12.3,h:0.45,fontSize:18,color:K.mi,margin:0});
+  const nd=days.length,cw=(Wd-2*MC-(nd-1)*0.3)/nd,sm=nd>3;
+  days.forEach((d,i)=>{const x=MC+i*(cw+0.3),y=2.35,h=4.65;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w:cw,h,rectRadius:0.12,fill:{color:K.wh,transparency:92},line:{color:K.mi,width:1}});
+    s.addText(d.name,{x:x+0.25,y:y+0.25,w:cw-0.5,h:0.6,fontSize:sm?24:30,bold:true,color:K.wh,margin:0,fit:'shrink'});
+    if(d.load)s.addText([{text:'CARGA FÍSICA',options:{fontSize:10,bold:true,color:K.mi,charSpacing:2,breakLine:true}},{text:d.load,options:{fontSize:sm?15:20,bold:true,color:K.ye}}],{x:x+0.25,y:y+0.95,w:cw-0.5,h:0.85,valign:'top',margin:0});
+    s.addText(d.ex.map((e,j)=>({text:e.st.sheet.title||e.n,options:{fontSize:sm||d.ex.length>4?11:14,color:K.wh,bullet:{type:'number'},paraSpaceAfter:6,breakLine:j<d.ex.length-1}})),{x:x+0.25,y:y+1.95,w:cw-0.5,h:h-2.2,valign:'top',margin:0});
+  });
+  for(const d of days){
+    const n=d.ex.length,small=n>4;s=pres.addSlide();s.background={color:K.bg};
+    s.slideNumber={x:12.55,y:7.22,w:0.6,h:0.24,fontSize:10,color:K.mu};
+    s.addText(`SESIÓN · ${n} ${n===1?'EJERCICIO':'EJERCICIOS'}`,{x:M+0.1,y:0.14,w:8,h:0.26,fontSize:11,bold:true,color:K.ac,charSpacing:2,margin:0});
+    s.addText(d.name,{x:M+0.1,y:0.38,w:7,h:0.5,fontSize:26,bold:true,color:K.dk,fontFace:'Arial',margin:0,valign:'top'});
+    if(d.load)s.addText([{text:'CARGA FÍSICA  ',options:{fontSize:11,bold:true,color:K.mu,charSpacing:2}},{text:d.load,options:{fontSize:20,bold:true,color:K.ac}}],{x:6.0,y:0.3,w:Wd-M-0.1-6.0,h:0.55,align:'right',valign:'middle',margin:0});
+    const top=0.98,bottom=7.2,gap=small?0.1:0.15,rowH=(bottom-top-(n-1)*gap)/n,leftW=small?4.2:3.0,pad=0.12,tg=0.06,areaX=M+pad+leftW+0.15,areaW=Wd-M-pad-areaX;
+    d.ex.forEach((e,i)=>{
+      const y=top+i*(rowH+gap),sh=e.st.sheet,num=String(i+1),cat=(sh.cat||'').toUpperCase(),ttl=sh.title||e.n,lim=small?150:260,txt=e.txt.length>lim?e.txt.slice(0,e.txt.lastIndexOf(' ',lim-1))+'…':e.txt;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x:M,y,w:Wd-2*M,h:rowH,rectRadius:0.08,fill:{color:K.wh},line:{type:'none'},shadow:{type:'outer',blur:3,offset:1,angle:90,color:'000000',opacity:0.1}});
+      const runs=small?[
+        {text:`${num} · ${ttl}`,options:{fontSize:12,bold:true,color:K.dk,breakLine:true}},
+        {text:txt,options:{fontSize:10,color:K.tx,breakLine:true}},
+        ...(cat?[{text:cat+'   ',options:{fontSize:9,bold:true,color:K.ac,charSpacing:1}}]:[]),
+        {text:'► Vídeo: ',options:{fontSize:9,bold:true,color:K.re}},{text:e.video,options:{fontSize:9,color:K.mu}}]:[
+        {text:cat?`${num} · ${cat}`:num,options:{fontSize:10,bold:true,color:K.ac,charSpacing:1,breakLine:true}},
+        {text:ttl,options:{fontSize:14,bold:true,color:K.dk,breakLine:true,paraSpaceAfter:4}},
+        {text:txt,options:{fontSize:11,color:K.tx,breakLine:true,paraSpaceAfter:4}},
+        {text:'► Vídeo: ',options:{fontSize:10,bold:true,color:K.re}},{text:e.video,options:{fontSize:10,color:K.mu}}];
+      s.addText(runs,{x:M+pad,y:y+0.04,w:leftW,h:rowH-0.08,valign:'middle',margin:0,fit:'shrink'});
+      const nf=e.imgs.length;let th=rowH-0.16,tw=th*e.ratio;const maxTw=(areaW-(nf-1)*tg)/nf;if(tw>maxTw){tw=maxTw;th=tw/e.ratio}
+      const ty=y+(rowH-th)/2,b=small?0.22:0.28;
+      e.imgs.forEach((im,f)=>{const x=areaX+f*(tw+tg);
+        s.addImage({data:dat(im),x,y:ty,w:tw,h:th,altText:(e.st.fnotes&&e.st.fnotes[f])||('Paso '+(f+1))});
+        if(nf>1){s.addShape(pres.shapes.OVAL,{x:x+0.05,y:ty+0.05,w:b,h:b,fill:{color:K.ye},line:{color:K.dk,width:0.75}});
+          s.addText(String(f+1),{x:x+0.05,y:ty+0.05,w:b,h:b,fontSize:small?8:10,bold:true,color:K.dk,align:'center',valign:'middle',margin:0})}});
+    });
+    s.addNotes(d.ex.map(e=>`${e.st.sheet.title||e.n} (vídeo: ${e.video})\n`+(e.st.fnotes||[]).map((t,j)=>t?`  ${j+1}. ${t}`:'').filter(Boolean).join('\n')).join('\n\n'));
+  }
+  return await pres.write({outputType:'blob'});
+}
+$('#plVid').onclick=async()=>{
+  if(playing||busy)return;
+  const {days}=plItems(),list=[];const seen=new Set();days.forEach(d=>d.ex.forEach(e=>{if(!seen.has(e.n)){seen.add(e.n);list.push(e)}}));
+  if(!list.length)return toast('Añade al menos un ejercicio de Mis jugadas a algún día.');
+  if(!recMime())return toast('Este navegador no puede grabar vídeo. Prueba con Chrome o Edge.');
+  const rec=list.filter(e=>e.st.frames.length>=2),skip=list.length-rec.length;
+  if(!rec.length)return toast('Ningún ejercicio tiene al menos dos fotogramas.');
+  if(!await ask(`Se grabarán ${rec.length} vídeos, uno tras otro (tarda unos segundos cada uno). Si el navegador pregunta, permite las descargas múltiples.`,'Grabar'))return;
+  const btn=$('#plVid'),lbl=btn.textContent,keep=JSON.stringify(S),kname=$('#pName').value;btn.disabled=true;let okN=0;
+  if(playing)togglePlay();
+  for(let i=0;i<rec.length;i++){
+    S=clean(JSON.parse(JSON.stringify(rec[i].st)));selI=selD=null;afterLoad();
+    const r=await recordVideo(p=>btn.textContent=`Vídeo ${i+1}/${rec.length} · ${p} %`);
+    if(r&&await saveFile(plVid(rec[i].n)+'.'+r.ext,r.blob))okN++;
+  }
+  S=clean(JSON.parse(keep));selI=selD=null;afterLoad();$('#pName').value=kname;
+  btn.disabled=false;btn.textContent=lbl;
+  toast(`${okN} de ${rec.length} vídeos descargados.`+(skip?` ${skip} sin animación (menos de dos fotogramas).`:''));
+};
 const TKEY='pizarra-tactica-v2-equipo';
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const mid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1910,6 +2069,12 @@ $('#luPdf').onclick=()=>withBusy($('#luPdf'),'Generando PDF…',async()=>{
 
 /* ---------- Novedades ---------- */
 const CHANGELOG=[
+ {v:'1.4.0',t:'Presentación de la semana en PowerPoint',it:[
+  '<b>Presentación de la semana:</b> en la pestaña Ejercicio, organiza los días (nombre y carga física) y elige para cada uno los ejercicios de Mis jugadas.',
+  '<b>PowerPoint (.pptx)</b> con una portada que resume los días y su carga física, y una diapositiva por día con cada ejercicio, su explicación breve y la secuencia de imágenes paso a paso.',
+  '<b>Nombre del vídeo</b> debajo de cada ejercicio, y botón «Vídeos de la semana» que los descarga con ese mismo nombre.',
+  'La explicación de cada ejercicio se puede escribir a mano; si se deja vacía, se toma de la ficha.',
+  'La presentación se guarda en la pizarra y viaja en la copia de seguridad.']},
  {v:'1.3.0',t:'Partidos, alineación y diapositivas',it:[
   '<b>Pestaña Partidos:</b> próximo partido destacado, pendientes y jugados con su resultado, y enlace a la página de tu equipo en la web de la federación.',
   '<b>Pegar calendario:</b> copia el calendario de la federación y la pizarra reconoce jornadas, fechas, rivales, local o visitante y resultados.',
@@ -1917,7 +2082,8 @@ const CHANGELOG=[
   '<b>Diapositivas del partido</b> para WhatsApp: día de partido, convocatoria, citación, alineación y cuerpo técnico. Tres diseños y tres formatos; compartir, imagen o PDF.',
   '<b>Datos del club:</b> competición, escudo y cuerpo técnico con cargo, nombre y teléfono.',
   '<b>Citación y viaje</b> en cada partido: quedada, salida, dirección del campo, equipación, observaciones y escudo del rival.',
-  '<b>Versión visible en el campo</b> y este historial de novedades.']},
+  '<b>Versión visible en el campo</b> y este historial de novedades.',
+  '<b>Copia de seguridad con nombre:</b> al exportar eliges el nombre del archivo (por defecto, «copia-pizarra» y la fecha) y te indica cuántas jugadas incluye.']},
  {v:'1.2.0',t:'Biblioteca ampliada',it:[
   '<b>17 ejercicios</b> por categorías: calentamiento, técnica, táctica, físico, porteros, balón parado y juego reducido.',
   'Nuevos: pases por parejas con movilidad, circuito de coordinación, velocidad de reacción, intermitente 15 – 15, agilidad en T, rueda de pases en Y, 1 contra 1, pared y finalización, portero, partido 4 contra 4 y falta lateral.',
@@ -1948,9 +2114,10 @@ $('#newsDlg').onclick=e=>{if(e.target.id==='newsDlg')$('#newsDlg').hidden=true};
 $('#appVer').textContent=APP_VERSION;$('#verTxt').textContent='v'+APP_VERSION;$('#verBtn').onclick=showNews;
 
 /* ---------- Diálogos ---------- */
-function ask(msg,ok){return new Promise(res=>{const m=$('#modal');$('#mMsg').textContent=msg;$('#mOk').textContent=ok||'Aceptar';m.hidden=false;$('#mOk').focus();
-  const done=v=>{m.hidden=true;$('#mOk').onclick=$('#mNo').onclick=m.onclick=null;res(v)};
-  $('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)}})}
+function ask(msg,ok,val){return new Promise(res=>{const m=$('#modal'),inp=$('#mIn'),txt=val!==undefined;$('#mMsg').textContent=msg;$('#mOk').textContent=ok||'Aceptar';inp.hidden=!txt;if(txt)inp.value=val;m.hidden=false;if(txt){inp.focus();inp.select()}else $('#mOk').focus();
+  const done=v=>{m.hidden=true;inp.hidden=true;inp.onkeydown=null;$('#mOk').onclick=$('#mNo').onclick=m.onclick=null;res(v)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value)}};
+  $('#mOk').onclick=()=>done(txt?inp.value:true);$('#mNo').onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)}})}
 let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- Inicio ---------- */

@@ -1,6 +1,27 @@
 PIZARRA TÁCTICA - NOVEDADES
 ===========================
 
+VERSIÓN 1.4.0
+-------------
+1. PRESENTACIÓN DE LA SEMANA EN POWERPOINT
+   - Pestaña Ejercicio > "Presentación de la semana": título y días
+     (hasta 4). Cada día lleva su nombre y su carga física (por ejemplo
+     Fuerza, Resistencia / Velocidad, Activación).
+   - En cada día eliges los ejercicios de Mis jugadas (hasta 8), en el
+     orden que quieras (flechas para subir y bajar).
+   - Explicación breve de cada ejercicio: la escribes tú o, si la
+     dejas vacía, se toma de la ficha del ejercicio.
+   - "PowerPoint de la semana" descarga un .pptx: portada con los días,
+     su carga física y sus ejercicios, y una diapositiva por día con
+     cada ejercicio (tipo, título, explicación) y la secuencia de
+     imágenes paso a paso numeradas.
+   - Debajo de cada ejercicio aparece el nombre de su vídeo.
+   - "Vídeos de la semana" graba y descarga el vídeo de cada ejercicio
+     con ese mismo nombre.
+   - La presentación queda guardada en la pizarra y se incluye en la
+     copia de seguridad.
+
+
 
 VERSIÓN 1.3.0
 -------------
@@ -59,6 +80,9 @@ VERSIÓN 1.3.0
 Mejoras:
    - La pestaña Animación pasa a llamarse "Animar" para que quepan las
      siete pestañas.
+   - Copia de seguridad con nombre: al pulsar Archivo > Exportar
+     archivo eliges el nombre (por defecto "copia-pizarra" y la fecha)
+     y te indica cuántas jugadas incluye.
 
 
 VERSIÓN 1.2.0
